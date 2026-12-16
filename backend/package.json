@@ -11,6 +11,7 @@
   "type": "module",
   "dependencies": {
     "@clerk/express": "^2.1.83",
+    "@libsql/client": "^0.18.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "multer": "^2.4.0",

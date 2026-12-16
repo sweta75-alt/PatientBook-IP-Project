@@ -16,26 +16,31 @@ const settingsSchema = z.object({
   dateFormat: z.string().trim().default("DD/MM/YYYY"),
 });
 
-// GET /api/settings - Read clinic settings directly from SQLite database
-router.get("/settings", (req, res) => {
-  const row = db.prepare("SELECT * FROM clinic_settings WHERE id = 1").get();
-  res.json({
-    success: true,
-    settings: {
-      clinicName: row?.clinic_name || "",
-      clinicPhone: row?.clinic_phone || "",
-      specialization: row?.specialization || "General Medicine",
-      registrationNo: row?.registration_no || "",
-      address: row?.address || "",
-      language: row?.language || "English",
-      dateFormat: row?.date_format || "DD/MM/YYYY",
-      updatedAt: row?.updated_at,
-    },
-  });
+// GET /api/settings - Read clinic settings directly from Turso database
+router.get("/settings", async (req, res) => {
+  try {
+    const row = await db.get("SELECT * FROM clinic_settings WHERE id = 1");
+    res.json({
+      success: true,
+      settings: {
+        clinicName: row?.clinic_name || "",
+        clinicPhone: row?.clinic_phone || "",
+        specialization: row?.specialization || "General Medicine",
+        registrationNo: row?.registration_no || "",
+        address: row?.address || "",
+        language: row?.language || "English",
+        dateFormat: row?.date_format || "DD/MM/YYYY",
+        updatedAt: row?.updated_at,
+      },
+    });
+  } catch (err) {
+    console.error("Get settings error:", err);
+    res.status(500).json({ success: false, message: "Failed to load settings" });
+  }
 });
 
-// POST /api/settings - Update clinic settings in SQLite database (Staff only)
-router.post("/settings", requireRole(...STAFF_ROLES), (req, res) => {
+// POST /api/settings - Update clinic settings in Turso database (Staff only)
+router.post("/settings", requireRole(...STAFF_ROLES), async (req, res) => {
   const parsed = settingsSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: "Invalid settings data" });
@@ -45,32 +50,38 @@ router.post("/settings", requireRole(...STAFF_ROLES), (req, res) => {
     parsed.data;
   const now = new Date().toISOString();
 
-  db.prepare(`
-    INSERT INTO clinic_settings (id, clinic_name, clinic_phone, specialization, registration_no, address, language, date_format, updated_at)
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET
-      clinic_name = excluded.clinic_name,
-      clinic_phone = excluded.clinic_phone,
-      specialization = excluded.specialization,
-      registration_no = excluded.registration_no,
-      address = excluded.address,
-      language = excluded.language,
-      date_format = excluded.date_format,
-      updated_at = excluded.updated_at
-  `).run(
-    clinicName,
-    clinicPhone,
-    specialization,
-    registrationNo,
-    address,
-    language,
-    dateFormat,
-    now
-  );
+  try {
+    await db.run(
+      `INSERT INTO clinic_settings (id, clinic_name, clinic_phone, specialization, registration_no, address, language, date_format, updated_at)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         clinic_name = excluded.clinic_name,
+         clinic_phone = excluded.clinic_phone,
+         specialization = excluded.specialization,
+         registration_no = excluded.registration_no,
+         address = excluded.address,
+         language = excluded.language,
+         date_format = excluded.date_format,
+         updated_at = excluded.updated_at`,
+      [
+        clinicName,
+        clinicPhone,
+        specialization,
+        registrationNo,
+        address,
+        language,
+        dateFormat,
+        now,
+      ]
+    );
 
-  audit(req, "settings.update", "settings", "1");
+    await audit(req, "settings.update", "settings", "1");
 
-  res.json({ success: true, message: "Clinic settings saved to server database successfully" });
+    res.json({ success: true, message: "Clinic settings saved to cloud database successfully" });
+  } catch (err) {
+    console.error("Save settings error:", err);
+    res.status(500).json({ success: false, message: "Failed to save settings" });
+  }
 });
 
 export default router;

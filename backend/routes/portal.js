@@ -25,50 +25,61 @@ router.get("/me", (req, res) => {
 });
 
 // ---------- Patient portal: only records linked to THIS login ----------
-router.get("/me/patients", requireRole("patient"), (req, res) => {
-  const patients = db
-    .prepare("SELECT * FROM patients WHERE portal_user_id = ? ORDER BY id")
-    .all(req.user.id);
+router.get("/me/patients", requireRole("patient"), async (req, res) => {
+  try {
+    const patients = await db.all(
+      "SELECT * FROM patients WHERE portal_user_id = ? ORDER BY id",
+      [req.user.id]
+    );
 
-  const result = patients.map((p) => ({
-    id: p.id,
-    code: patientCode(p.id),
-    fullName: p.full_name,
-    age: p.age,
-    gender: p.gender,
-    // Internal fields such as the triage flag are deliberately not sent to patients
-    visits: db
-      .prepare("SELECT * FROM visits WHERE patient_id = ? ORDER BY created_at DESC, id DESC")
-      .all(p.id)
-      .map((v) => ({
-        id: visitCode(v.id),
-        createdAt: v.created_at,
-        doctorName: v.doctor_name ?? null,
-        complaint: v.complaint,
-        duration: v.duration,
-        severity: v.severity,
-        conditions: safeParse(v.conditions),
-        allergies: v.allergies,
-        medications: v.medications,
-      })),
-    documents: db
-      .prepare(
-        "SELECT id, original_name, document_type, file_size, mime_type, uploaded_by_name, created_at FROM patient_documents WHERE patient_id = ? ORDER BY created_at DESC, id DESC"
-      )
-      .all(p.id)
-      .map((d) => ({
-        id: d.id,
-        originalName: d.original_name,
-        documentType: d.document_type,
-        fileSize: d.file_size,
-        mimeType: d.mime_type,
-        uploadedByName: d.uploaded_by_name,
-        createdAt: d.created_at,
-      })),
-  }));
+    const result = await Promise.all(
+      patients.map(async (p) => {
+        const pid = Number(p.id);
+        const visitRows = await db.all(
+          "SELECT * FROM visits WHERE patient_id = ? ORDER BY created_at DESC, id DESC",
+          [pid]
+        );
+        const docRows = await db.all(
+          "SELECT id, original_name, document_type, file_size, mime_type, uploaded_by_name, created_at FROM patient_documents WHERE patient_id = ? ORDER BY created_at DESC, id DESC",
+          [pid]
+        );
 
-  audit(req, "portal.view", "patient", patients.map((p) => p.id).join(",") || "none");
-  res.json({ success: true, patients: result });
+        return {
+          id: pid,
+          code: patientCode(pid),
+          fullName: p.full_name,
+          age: Number(p.age),
+          gender: p.gender,
+          visits: visitRows.map((v) => ({
+            id: visitCode(Number(v.id)),
+            createdAt: v.created_at,
+            doctorName: v.doctor_name ?? null,
+            complaint: v.complaint,
+            duration: v.duration,
+            severity: v.severity,
+            conditions: safeParse(v.conditions),
+            allergies: v.allergies,
+            medications: v.medications,
+          })),
+          documents: docRows.map((d) => ({
+            id: Number(d.id),
+            originalName: d.original_name,
+            documentType: d.document_type,
+            fileSize: Number(d.file_size),
+            mimeType: d.mime_type,
+            uploadedByName: d.uploaded_by_name,
+            createdAt: d.created_at,
+          })),
+        };
+      })
+    );
+
+    await audit(req, "portal.view", "patient", patients.map((p) => p.id).join(",") || "none");
+    res.json({ success: true, patients: result });
+  } catch (err) {
+    console.error("Portal fetch error:", err);
+    res.status(500).json({ success: false, message: "Failed to load patient portal" });
+  }
 });
 
 // ---------- Staff: connect a patient record to a patient login ----------
@@ -88,7 +99,7 @@ router.post(
       return res.status(400).json({ success: false, message: "Enter a valid email address" });
     }
 
-    const patient = db.prepare("SELECT id FROM patients WHERE id = ?").get(id);
+    const patient = await db.get("SELECT id FROM patients WHERE id = ?", [id]);
     if (!patient) {
       return res.status(404).json({ success: false, message: "Patient not found" });
     }
@@ -129,20 +140,20 @@ router.post(
       });
     }
 
-    db.prepare("UPDATE patients SET portal_user_id = ? WHERE id = ?").run(target.id, id);
-    audit(req, "patient.portal-link", "patient", id);
+    await db.run("UPDATE patients SET portal_user_id = ? WHERE id = ?", [target.id, id]);
+    await audit(req, "patient.portal-link", "patient", id);
     res.json({ success: true });
   }
 );
 
-router.delete("/patients/:id/portal-link", requireRole(...STAFF_ROLES), (req, res) => {
+router.delete("/patients/:id/portal-link", requireRole(...STAFF_ROLES), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1) {
     return res.status(400).json({ success: false, message: "Invalid patient ID" });
   }
 
-  db.prepare("UPDATE patients SET portal_user_id = NULL WHERE id = ?").run(id);
-  audit(req, "patient.portal-unlink", "patient", id);
+  await db.run("UPDATE patients SET portal_user_id = NULL WHERE id = ?", [id]);
+  await audit(req, "patient.portal-unlink", "patient", id);
   res.json({ success: true });
 });
 

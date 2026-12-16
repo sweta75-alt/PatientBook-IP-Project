@@ -5,6 +5,8 @@ import { createWorker } from "tesseract.js";
 import pdfParse from "pdf-parse/lib/pdf-parse.js";
 import { clerkMiddleware } from "@clerk/express";
 import { attachUser, requireRole } from "./auth.js";
+import { initDb } from "./db.js";
+
 import casesRouter from "./routes/cases.js";
 import dashboardRouter from "./routes/dashboard.js";
 import portalRouter from "./routes/portal.js";
@@ -180,6 +182,14 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: "Something went wrong on the server" });
 });
 
-app.listen(PORT, () => {
-  console.log(`PatientBook backend running on http://localhost:${PORT}`);
-});
+initDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`PatientBook backend running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Failed to initialize Turso database:", err);
+    process.exit(1);
+  });
+

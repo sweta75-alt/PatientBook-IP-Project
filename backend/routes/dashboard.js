@@ -17,97 +17,105 @@ const startOfDay = (offsetDays = 0) => {
 
 const dayKey = (date) => date.toLocaleDateString("en-CA"); // YYYY-MM-DD, local
 
-const count = (sql, ...params) => db.prepare(sql).get(...params).n;
+const count = async (sql, ...params) => {
+  const row = await db.get(sql, params);
+  return Number(row?.n || 0);
+};
 
-router.get("/dashboard", requireRole(...STAFF_ROLES), (req, res) => {
-  const isDoctor = req.user.role === "doctor";
-  const today = startOfDay(0).toISOString();
-  const yesterday = startOfDay(-1).toISOString();
-  const weekStart = startOfDay(-6).toISOString();
+router.get("/dashboard", requireRole(...STAFF_ROLES), async (req, res) => {
+  try {
+    const isDoctor = req.user.role === "doctor";
+    const today = startOfDay(0).toISOString();
+    const yesterday = startOfDay(-1).toISOString();
+    const weekStart = startOfDay(-6).toISOString();
 
-  const visitsToday = count("SELECT COUNT(*) AS n FROM visits WHERE created_at >= ?", today);
-  const visitsYesterday = count(
-    "SELECT COUNT(*) AS n FROM visits WHERE created_at >= ? AND created_at < ?",
-    yesterday,
-    today
-  );
-  const visitsWeek = count("SELECT COUNT(*) AS n FROM visits WHERE created_at >= ?", weekStart);
+    const visitsToday = await count("SELECT COUNT(*) AS n FROM visits WHERE created_at >= ?", today);
+    const visitsYesterday = await count(
+      "SELECT COUNT(*) AS n FROM visits WHERE created_at >= ? AND created_at < ?",
+      yesterday,
+      today
+    );
+    const visitsWeek = await count("SELECT COUNT(*) AS n FROM visits WHERE created_at >= ?", weekStart);
 
-  const patientsSeenToday = count(
-    "SELECT COUNT(DISTINCT patient_id) AS n FROM visits WHERE created_at >= ?",
-    today
-  );
+    const patientsSeenToday = await count(
+      "SELECT COUNT(DISTINCT patient_id) AS n FROM visits WHERE created_at >= ?",
+      today
+    );
 
-  const patientsTotal = count("SELECT COUNT(*) AS n FROM patients");
-  const patientsToday = count("SELECT COUNT(*) AS n FROM patients WHERE created_at >= ?", today);
+    const patientsTotal = await count("SELECT COUNT(*) AS n FROM patients");
+    const patientsToday = await count("SELECT COUNT(*) AS n FROM patients WHERE created_at >= ?", today);
 
-  const flaggedToday = count(
-    "SELECT COUNT(*) AS n FROM visits WHERE flagged = 1 AND created_at >= ?",
-    today
-  );
-  const flaggedTotal = count("SELECT COUNT(*) AS n FROM visits WHERE flagged = 1");
+    const flaggedToday = await count(
+      "SELECT COUNT(*) AS n FROM visits WHERE flagged = 1 AND created_at >= ?",
+      today
+    );
+    const flaggedTotal = await count("SELECT COUNT(*) AS n FROM visits WHERE flagged = 1");
 
-  // Visits per day for the last 7 days (local dates, oldest first)
-  const perDay = new Map();
-  for (let i = 6; i >= 0; i--) perDay.set(dayKey(startOfDay(-i)), 0);
+    // Visits per day for the last 7 days (local dates, oldest first)
+    const perDay = new Map();
+    for (let i = 6; i >= 0; i--) perDay.set(dayKey(startOfDay(-i)), 0);
 
-  const weekRows = db
-    .prepare("SELECT created_at FROM visits WHERE created_at >= ?")
-    .all(weekStart);
+    const weekRows = await db.all(
+      "SELECT created_at FROM visits WHERE created_at >= ?",
+      [weekStart]
+    );
 
-  for (const row of weekRows) {
-    const key = dayKey(new Date(row.created_at));
-    if (perDay.has(key)) perDay.set(key, perDay.get(key) + 1);
-  }
+    for (const row of weekRows) {
+      const key = dayKey(new Date(row.created_at));
+      if (perDay.has(key)) perDay.set(key, perDay.get(key) + 1);
+    }
 
-  const last7 = [...perDay].map(([date, n]) => ({
-    date,
-    label: new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" }),
-    count: n,
-  }));
+    const last7 = [...perDay].map(([date, n]) => ({
+      date,
+      label: new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" }),
+      count: n,
+    }));
 
-  const recent = db
-    .prepare(
+    const recentRows = await db.all(
       `SELECT v.id, v.patient_id, v.complaint, v.severity, v.flagged, v.created_at,
               p.full_name, p.age, p.gender
        FROM visits v
        JOIN patients p ON p.id = v.patient_id
        ORDER BY v.created_at DESC, v.id DESC
        LIMIT 6`
-    )
-    .all()
-    .map((r) => ({
-      id: visitCode(r.id),
-      patientId: r.patient_id,
-      patientCode: patientCode(r.patient_id),
+    );
+
+    const recent = recentRows.map((r) => ({
+      id: visitCode(Number(r.id)),
+      patientId: Number(r.patient_id),
+      patientCode: patientCode(Number(r.patient_id)),
       patientName: r.full_name,
-      age: r.age,
+      age: Number(r.age),
       gender: r.gender,
       complaint: r.complaint,
       severity: r.severity,
-      flagged: r.flagged === 1,
+      flagged: Number(r.flagged) === 1,
       createdAt: r.created_at,
     }));
 
-  res.json({
-    success: true,
-    stats: {
-      visitsToday,
-      visitsYesterday,
-      visitsWeek,
-      patientsSeenToday,
-      patientsTotal,
-      patientsToday,
-      // Triage information is clinical, so it is hidden from non-doctors
-      flaggedToday: isDoctor ? flaggedToday : null,
-      flaggedTotal: isDoctor ? flaggedTotal : null,
-    },
-    last7,
-    recent: isDoctor
-      ? recent
-      : recent.map(({ complaint, severity, flagged, ...basic }) => basic),
-    generatedAt: new Date().toISOString(),
-  });
+    res.json({
+      success: true,
+      stats: {
+        visitsToday,
+        visitsYesterday,
+        visitsWeek,
+        patientsSeenToday,
+        patientsTotal,
+        patientsToday,
+        // Triage information is clinical, so it is hidden from non-doctors
+        flaggedToday: isDoctor ? flaggedToday : null,
+        flaggedTotal: isDoctor ? flaggedTotal : null,
+      },
+      last7,
+      recent: isDoctor
+        ? recent
+        : recent.map(({ complaint, severity, flagged, ...basic }) => basic),
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("Dashboard error:", err);
+    res.status(500).json({ success: false, message: "Failed to load dashboard" });
+  }
 });
 
 export default router;
