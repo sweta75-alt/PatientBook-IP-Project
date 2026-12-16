@@ -1,0 +1,314 @@
+
+/* ── Base ── */
+.settings-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+  color: #243247;
+}
+
+/* ── Header ── */
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.settings-eyebrow {
+  margin: 0 0 8px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.settings-header h1 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 30px;
+  font-weight: 700;
+}
+.settings-subtitle {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.settings-header-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border: 1px solid #dce6ef;
+  border-radius: 14px;
+  background: #f3f7fb;
+  color: #46627f;
+  font-size: 25px;
+}
+
+/* ── Notice ── */
+.settings-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border: 1px solid #d9e6f2;
+  border-radius: 10px;
+  background: #f5f9fd;
+}
+.settings-notice-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e0ebf7;
+  color: #345c82;
+  font-size: 13px;
+  font-weight: 700;
+}
+.settings-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #294866;
+  font-size: 13px;
+}
+.settings-notice p {
+  margin: 0;
+  color: #52677d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ── Card ── */
+.settings-card {
+  margin-bottom: 18px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.settings-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.settings-card-heading h2 {
+  margin: 0;
+  color: #243b53;
+  font-size: 17px;
+  font-weight: 700;
+}
+.settings-card-heading p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.settings-card-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #4c6580;
+  font-size: 20px;
+  font-style: normal;
+}
+
+/* ── Account section ── */
+.settings-account-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.settings-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+  background: #f9fafc;
+}
+.settings-account-label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.settings-account-value {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 500;
+  word-break: break-all;
+}
+.settings-mono { font-family: monospace; font-size: 12px; }
+.settings-role-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 11px;
+  border: 1px solid;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.settings-account-note {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── Form grid ── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.settings-field-full {
+  grid-column: 1 / -1;
+}
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.settings-field label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-optional {
+  color: #94a3b8;
+  font-weight: 400;
+}
+.settings-field input,
+.settings-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d7e0e9;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #243247;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.settings-field input::placeholder { color: #9aa8b7; }
+.settings-field input:focus,
+.settings-field select:focus {
+  border-color: #6b91b8;
+  box-shadow: 0 0 0 3px rgba(78, 125, 169, 0.12);
+}
+
+/* ── Feedback ── */
+.settings-message {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.settings-message.success {
+  border: 1px solid #b9dfca;
+  background: #f0faf4;
+  color: #216342;
+}
+.settings-message.error {
+  border: 1px solid #f0c6c6;
+  background: #fff5f5;
+  color: #a12c2c;
+}
+
+/* ── Actions ── */
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.settings-actions button {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.settings-reset-button {
+  border: 1px solid #d5dee8;
+  background: #ffffff;
+  color: #475569;
+}
+.settings-reset-button:hover { background: #f5f7fa; }
+.settings-save-button {
+  border: 1px solid #2e5e89;
+  background: #315f89;
+  color: #ffffff;
+}
+.settings-save-button:hover { background: #264d70; }
+
+/* ── System info ── */
+.settings-system-card { background: #fafcff; }
+.settings-sysinfo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.settings-sysinfo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+.settings-sysinfo-row:last-child { border-bottom: none; }
+.settings-sysinfo-key {
+  color: #64748b;
+  font-weight: 600;
+  min-width: 140px;
+  flex-shrink: 0;
+}
+.settings-sysinfo-val {
+  color: #334155;
+  text-align: right;
+}
+
+/* ── Footer ── */
+.settings-footer {
+  margin: 22px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .settings-page { padding: 22px 16px 32px; }
+  .settings-header h1 { font-size: 26px; }
+  .settings-card { padding: 18px 16px; }
+  .settings-grid { grid-template-columns: 1fr; gap: 14px; }
+  .settings-account-row { grid-template-columns: 1fr; }
+  .settings-actions { flex-wrap: wrap; }
+  .settings-actions button { flex: 1; }
+}

@@ -1,0 +1,498 @@
+
+/* ── Page shell ── */
+.pv-page {
+  min-height: 100vh;
+  background: #f0f4f8;
+}
+
+/* ── Top nav ── */
+.pv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.pv-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.pv-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+.pv-brand-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── Body ── */
+.pv-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* ── Welcome ── */
+.pv-welcome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.pv-eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.pv-welcome h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 750;
+  color: #0f172a;
+}
+.pv-subtitle {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pv-account-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Loading ── */
+.pv-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+.pv-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: pv-spin 0.8s linear infinite;
+}
+@keyframes pv-spin { to { transform: rotate(360deg); } }
+
+/* ── Error box ── */
+.pv-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid #fca5a5;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+.pv-error-box strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.pv-error-box p { margin: 0; }
+
+/* ── Not linked ── */
+.pv-not-linked {
+  padding: 32px 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+.pv-not-linked-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  margin: 0 auto 18px;
+}
+.pv-not-linked h2 { font-size: 20px; margin-bottom: 10px; color: #1e293b; }
+.pv-not-linked p { color: #64748b; font-size: 14px; line-height: 1.6; max-width: 460px; margin: 0 auto 24px; }
+.pv-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: left;
+}
+.pv-step {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.pv-step > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pv-step p { margin: 0; color: #475569; font-size: 13px; line-height: 1.5; }
+
+/* ── Multi-patient notice ── */
+.pv-multi-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Patient section ── */
+.pv-patient-section {
+  margin-bottom: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.pv-patient-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+.pv-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pv-patient-info { flex: 1; min-width: 0; }
+.pv-patient-info h2 { margin: 0 0 5px; font-size: 19px; color: #1e293b; }
+.pv-patient-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.pv-patient-meta span { display: flex; align-items: center; gap: 4px; }
+.pv-patient-stats {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+.pv-stat { text-align: center; }
+.pv-stat-num { display: block; font-size: 22px; font-weight: 750; color: #1e293b; }
+.pv-stat-date { font-size: 16px !important; }
+.pv-stat-label { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+/* ── Visits list ── */
+.pv-visits-list { padding: 20px 24px; }
+.pv-visits-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.pv-visits-heading h3 { margin: 0; font-size: 15px; font-weight: 700; color: #334155; }
+.pv-visits-count {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pv-empty-visits {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* ── Visit card ── */
+.pv-card {
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  background: #fafcff;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.pv-card:hover { box-shadow: 0 2px 12px rgba(15, 23, 42, 0.07); }
+.pv-card:last-child { margin-bottom: 0; }
+
+.pv-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+.pv-card-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 90px;
+}
+.pv-visit-id { font-size: 12px; font-weight: 700; color: #2563eb; }
+.pv-date { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+
+.pv-card-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pv-complaint {
+  margin: 0;
+  font-size: 14px;
+  color: #1e293b;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv-doctor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.pv-card-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.pv-severity {
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pv-toggle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pv-toggle:hover { background: #f1f5f9; }
+
+/* ── Visit card body (expanded) ── */
+.pv-card-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid #e5eaf1;
+}
+.pv-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  margin-top: 16px;
+}
+.pv-detail-wide { grid-column: 1 / -1; }
+.pv-detail-block { display: flex; flex-direction: column; gap: 5px; }
+.pv-detail-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pv-detail-value { font-size: 14px; color: #1e293b; line-height: 1.5; }
+.pv-doctor-name { color: #2563eb; font-weight: 600; }
+
+.pv-tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-tag {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pv-note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── Footer ── */
+.pv-footer-note {
+  margin: 24px 0 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .pv-topbar { padding: 12px 16px; }
+  .pv-body { padding: 20px 14px 48px; }
+  .pv-welcome h1 { font-size: 22px; }
+  .pv-patient-header { padding: 16px; }
+  .pv-visits-list { padding: 14px 16px; }
+  .pv-detail-grid { grid-template-columns: 1fr; }
+  .pv-card-header { gap: 10px; }
+  .pv-complaint { white-space: normal; }
+  .pv-steps { grid-template-columns: 1fr; }
+  .pv-patient-stats { display: none; }
+}
+
+/* ── Reports Section ── */
+.pv-reports-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.pv-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pv-report-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fafcff;
+  transition: box-shadow 0.15s;
+}
+.pv-report-card:hover {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+.pv-report-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.pv-report-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eff6ff;
+  flex-shrink: 0;
+}
+.pv-report-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv-report-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+.pv-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pv-empty-sub {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}

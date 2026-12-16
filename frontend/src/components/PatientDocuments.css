@@ -1,0 +1,236 @@
+/* Patient Documents Component Styling */
+.pdoc-panel {
+  border: 1px solid #e1e6eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.pdoc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Upload Box */
+.pdoc-upload-box {
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.pdoc-upload-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.pdoc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdoc-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.pdoc-field select,
+.pdoc-field input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.pdoc-field input[type="file"] {
+  padding: 6px 10px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pdoc-field select:focus {
+  border-color: #2563eb;
+}
+
+.pdoc-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pdoc-file-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pdoc-file-hint strong {
+  color: #1e293b;
+}
+
+.pdoc-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.pdoc-msg-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.pdoc-msg-error {
+  background: #fff1f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+/* Documents List */
+.pdoc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdoc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pdoc-item:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.pdoc-item-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pdoc-item-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+
+.pdoc-icon-pdf {
+  color: #dc2626;
+}
+
+.pdoc-icon-img {
+  color: #2563eb;
+}
+
+.pdoc-icon-generic {
+  color: #0891b2;
+}
+
+.pdoc-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pdoc-item-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pdoc-item-name {
+  font-size: 14px;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdoc-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pdoc-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8a95a3;
+  flex-wrap: wrap;
+}
+
+.pdoc-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .pdoc-upload-grid {
+    grid-template-columns: 1fr;
+  }
+  .pdoc-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pdoc-item-right {
+    width: 100%;
+  }
+  .pdoc-download-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
