@@ -1,29 +1,21 @@
 import { Router } from "express";
-import path from "path";
-import fs from "fs";
-import crypto from "crypto";
-import { fileURLToPath } from "url";
 import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
 import { db } from "../db.js";
 import { audit } from "../audit.js";
 import { requireRole, STAFF_ROLES } from "../auth.js";
 
 const router = Router();
 
-const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "uploads");
-fs.mkdirSync(uploadsDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const unique = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`;
-    cb(null, unique);
-  },
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Keep uploaded file in memory and stream directly to Cloudinary
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 15 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ok =
@@ -32,6 +24,23 @@ const upload = multer({
     cb(ok ? null : new Error("Only PDF, JPG, PNG or WEBP files are allowed"), ok);
   },
 });
+
+const uploadToCloudinary = (buffer, originalName, mimeType) =>
+  new Promise((resolve, reject) => {
+    const isPdf = mimeType === "application/pdf";
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "patientbook_reports",
+        resource_type: isPdf ? "raw" : "image",
+        public_id: `${Date.now()}-${originalName.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
 
 const toDoc = (r) => ({
   id: Number(r.id),
@@ -44,7 +53,7 @@ const toDoc = (r) => ({
   createdAt: r.created_at,
 });
 
-// ---------- 1. Upload a document for a specific patient ----------
+// ---------- 1. Upload a document to Cloudinary & save URL in Turso ----------
 router.post(
   "/patients/:id/documents",
   requireRole(...STAFF_ROLES),
@@ -52,20 +61,24 @@ router.post(
   async (req, res) => {
     const patientId = Number(req.params.id);
     if (!Number.isInteger(patientId) || patientId < 1) {
-      if (req.file) fs.unlink(req.file.path, () => {});
       return res.status(400).json({ success: false, message: "Invalid patient ID" });
     }
 
     try {
       const patient = await db.get("SELECT id, full_name FROM patients WHERE id = ?", [patientId]);
       if (!patient) {
-        if (req.file) fs.unlink(req.file.path, () => {});
         return res.status(404).json({ success: false, message: "Patient not found" });
       }
 
       if (!req.file) {
         return res.status(400).json({ success: false, message: "Please select a file to upload" });
       }
+
+      const uploaded = await uploadToCloudinary(
+        req.file.buffer,
+        req.file.originalname,
+        req.file.mimetype
+      );
 
       const documentType = (req.body.documentType || "Lab Report").trim();
       const now = new Date().toISOString();
@@ -76,9 +89,9 @@ router.post(
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           patientId,
-          req.file.filename,
+          uploaded.public_id,
           req.file.originalname,
-          req.file.path,
+          uploaded.secure_url,
           req.file.size,
           req.file.mimetype,
           documentType,
@@ -95,13 +108,12 @@ router.post(
 
       res.status(201).json({
         success: true,
-        message: "Report saved successfully",
+        message: "Report saved to cloud storage successfully",
         document: toDoc(saved),
       });
     } catch (err) {
       console.error("Failed to save document:", err);
-      if (req.file) fs.unlink(req.file.path, () => {});
-      res.status(500).json({ success: false, message: "Could not save document record" });
+      res.status(500).json({ success: false, message: "Could not upload document to cloud" });
     }
   }
 );
@@ -126,7 +138,7 @@ router.get("/patients/:id/documents", requireRole(...STAFF_ROLES), async (req, r
   }
 });
 
-// ---------- 3. Download / View a document securely ----------
+// ---------- 3. Download / View a document securely from Cloudinary ----------
 router.get("/documents/:docId/file", async (req, res) => {
   const docId = Number(req.params.docId);
   if (!Number.isInteger(docId) || docId < 1) {
@@ -147,18 +159,24 @@ router.get("/documents/:docId/file", async (req, res) => {
       }
     }
 
-    if (!fs.existsSync(doc.file_path)) {
-      return res.status(404).json({ success: false, message: "File not found on storage" });
+    if (!doc.file_path || !doc.file_path.startsWith("http")) {
+      return res.status(404).json({ success: false, message: "Cloud file URL not found" });
     }
 
     await audit(req, "document.download", "document", docId);
 
+    const fileRes = await fetch(doc.file_path);
+    if (!fileRes.ok) {
+      return res.status(502).json({ success: false, message: "Could not fetch file from cloud storage" });
+    }
+
+    const arrayBuffer = await fileRes.arrayBuffer();
     res.setHeader("Content-Type", doc.mime_type);
     res.setHeader(
       "Content-Disposition",
       `inline; filename="${encodeURIComponent(doc.original_name)}"`
     );
-    res.sendFile(path.resolve(doc.file_path));
+    res.send(Buffer.from(arrayBuffer));
   } catch (err) {
     console.error("Download document error:", err);
     res.status(500).json({ success: false, message: "Failed to access document" });
@@ -166,4 +184,3 @@ router.get("/documents/:docId/file", async (req, res) => {
 });
 
 export default router;
-
